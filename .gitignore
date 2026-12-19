@@ -1,0 +1,7 @@
+# Track only the static site and its documentation.
+*
+!/.gitignore
+!/README.md
+!/index.html
+!/style.css
+!/app.js

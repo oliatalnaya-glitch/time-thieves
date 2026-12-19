@@ -330,3 +330,122 @@ footer { background: #112c40; border-top: 1px solid #4d6c80; padding-block: 23px
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* The product's visual path and context switch use the same mechanical cues as the dial. */
+.story-route {
+  width: min(100%, 600px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 29px;
+  border-top: 1px solid #678696;
+  padding-top: 14px;
+}
+.story-route a {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 8px;
+  border-radius: 4px;
+  border: 1px solid #628192;
+  color: #d8e8ee;
+  background: #20445c;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: border-color .2s, background .2s;
+}
+.story-route a span + span::before { content: "→"; color: #ff956d; margin-right: 6px; }
+.story-route a:hover, .story-route a.is-reached { border-color: #e68a64; background: #2b536b; color: #f4f8f9; }
+.primary-button .button-dial {
+  width: 26px;
+  height: 26px;
+  display: inline-block;
+  position: relative;
+  flex: 0 0 26px;
+  border: 1.5px solid #234253;
+  border-radius: 50%;
+}
+.button-dial::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 9px;
+  background: #234253;
+  border-radius: 2px;
+  left: calc(50% - 1px);
+  top: 3px;
+  transform-origin: center bottom;
+  transform: rotate(35deg);
+  transition: transform .65s cubic-bezier(.2,.75,.25,1);
+}
+.primary-button:hover .button-dial::before, .primary-button:focus-visible .button-dial::before { transform: rotate(305deg); }
+.button-dial::after { content: ""; width: 4px; height: 4px; background: #234253; position: absolute; top: calc(50% - 2px); left: calc(50% - 2px); border-radius: 50%; }
+.dial-scene::before { transform: translate(var(--shadow-x, 0px), calc(4px + var(--shadow-y, 0px))); }
+.context-bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 21px; }
+.context-switch { display: inline-flex; align-items: stretch; gap: 4px; border: 1px solid #7191a2; border-radius: 7px; padding: 4px; background: #102e44; max-width: 100%; }
+.context-switch button {
+  position: relative;
+  color: #d9e8ed;
+  background: transparent;
+  border: 0;
+  padding: 11px 15px 12px;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 680;
+  white-space: nowrap;
+  transition: color .2s, background .2s, box-shadow .2s;
+}
+.context-switch button[aria-pressed=true] { color: #193647; background: #ff8050; box-shadow: inset 0 -3px 0 #c86038; }
+.context-switch button:hover:not([aria-pressed=true]) { background: #325970; color: #fff; }
+.context-switch button::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 14px;
+  right: 14px;
+  height: 1px;
+  background: #f5c59f;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s ease;
+}
+.context-switch button:hover:not([aria-pressed=true])::after { transform: scaleX(1); }
+.context-note { flex: 1; min-width: 190px; color: #c0d4df; font-size: 13px; line-height: 1.5; }
+.task-name-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.task-context { display: none; font-size: 11px; color: #4c6b7b; font-weight: 600; line-height: 1.25; }
+.task-card.is-selected .task-context { display: block; }
+.task-card.is-selected .task-name { line-height: 1.3; }
+.custom-field button, .result-link { position: relative; }
+.custom-field button::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 4px;
+  height: 2px;
+  background: #ff8050;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform .4s ease;
+}
+.custom-field button:hover::after, .custom-field button:focus-visible::after { transform: scaleX(1); }
+.reveal-in { animation: reveal-in .56s cubic-bezier(.2,.75,.25,1) both; }
+@keyframes reveal-in { from { opacity: .74; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 1000px) {
+  .context-bar { align-items: flex-start; gap: 9px; }
+  .context-note { flex-basis: 100%; min-width: 0; }
+}
+@media (max-width: 550px) {
+  .story-route { margin-top: 23px; gap: 5px; }
+  .story-route a { flex: 1 1 130px; gap: 5px; font-size: 12px; padding: 8px 5px; }
+  .context-switch { display: flex; width: 100%; }
+  .context-switch button { flex: 1; font-size: 13px; padding: 11px 5px 12px; min-width: 0; }
+  .context-note { font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-in { animation: none !important; }
+  .button-dial::before { transition: none; }
+}

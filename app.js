@@ -1,18 +1,24 @@
 "use strict";
 
 const presets = [
-  { id: "chat", name: "Переписка в мессенджерах", color: "#f6c57d", tilt: -2.1 },
-  { id: "shopping", name: "Списки покупок", color: "#d3e5bd", tilt: 1.6 },
-  { id: "plan", name: "Планирование дел", color: "#b1dcea", tilt: -1.4 },
-  { id: "photos", name: "Поиск фотографий", color: "#e7c1bc", tilt: 2.1 },
-  { id: "family", name: "Семейное расписание", color: "#b8cbdc", tilt: -1.8 },
-  { id: "documents", name: "Домашние документы", color: "#f0d8ab", tilt: 1.3 },
-  { id: "clients", name: "Ответы клиентам", color: "#f3a98a", tilt: -1.9 },
-  { id: "meetings", name: "Согласование встреч", color: "#c5d8c4", tilt: 1.9 },
-  { id: "posts", name: "Подготовка публикаций", color: "#d6d3eb", tilt: -1.2 },
-  { id: "data", name: "Перенос данных", color: "#b5d3dd", tilt: 1.5 }
+  { id: "chat", context: "life", name: "Переписка в мессенджерах", color: "#f6c57d", tilt: -2.1, tip: "Можно ли объединить необязательные ответы в несколько удобных промежутков дня?" },
+  { id: "shopping", context: "life", name: "Списки покупок", color: "#d3e5bd", tilt: 1.6, tip: "Попробуй постоянный список покупок, который достаточно дополнять." },
+  { id: "plan", context: "life", name: "Планирование дел", color: "#b1dcea", tilt: -1.4, tip: "Проверь, какие дела можно записывать в общий список или повторять по расписанию." },
+  { id: "photos", context: "life", name: "Поиск фотографий", color: "#e7c1bc", tilt: 2.1, tip: "Попробуй распределять важные фотографии по понятным альбомам." },
+  { id: "family", context: "life", name: "Семейное расписание", color: "#b8cbdc", tilt: -1.8, tip: "Общий календарь может помочь сократить повторные уточнения." },
+  { id: "documents", context: "life", name: "Домашние документы", color: "#f0d8ab", tilt: 1.3, tip: "Подумай о едином месте хранения и понятных названиях документов." },
+  { id: "clients", context: "business", name: "Ответы клиентам", color: "#f3a98a", tilt: -1.9, tip: "Для типовых вопросов можно подготовить шаблоны, сохранив личные ответы там, где они нужны." },
+  { id: "meetings", context: "business", name: "Согласование встреч", color: "#c5d8c4", tilt: 1.9, tip: "Можно ли заранее обозначить доступные интервалы в календаре?" },
+  { id: "posts", context: "business", name: "Подготовка публикаций", color: "#d6d3eb", tilt: -1.2, tip: "Попробуй объединить сбор материалов и подготовку похожих публикаций." },
+  { id: "data", context: "business", name: "Перенос данных", color: "#b5d3dd", tilt: 1.5, tip: "Проверь, где информация уже доступна и можно ли сократить ручное повторение." },
+  { id: "orders", context: "business", name: "Проверка заказов", color: "#efcf9a", tilt: -1.4, tip: "Можно ли проверять заказы за один подход и выделить только исключения?" },
+  { id: "invoices", context: "business", name: "Счета и документы", color: "#c2cddb", tilt: 1.7, tip: "Подумай, какие реквизиты и повторяющиеся шаблоны можно сохранить заранее." }
 ];
 
+const contexts = {
+  life: { label: "Повседневность", title: "Повседневные дела", note: "Дела дома и в личной жизни." },
+  business: { label: "Малый бизнес", title: "Дела малого бизнеса", note: "Повторяющиеся рабочие задачи." }
+};
 const periods = { week: 52, month: 12, year: 1 };
 const annualFactors = { day: 365, ...periods };
 const periodLabels = { week: "За неделю", month: "За месяц", year: "За год" };
@@ -22,7 +28,9 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 const tasks = [];
 let selectedPeriod = "week";
+let activeContext = "life";
 let customId = 0;
+let contextAnimation = null;
 
 const pool = document.querySelector("#task-pool");
 const selectedTasks = document.querySelector("#selected-tasks");
@@ -30,6 +38,8 @@ const customInput = document.querySelector("#custom-name");
 const exampleButton = document.querySelector("#example-button");
 const resetButton = document.querySelector("#reset");
 const periodButtons = document.querySelectorAll("[data-period]");
+const contextButtons = document.querySelectorAll("[data-context]");
+const routeLinks = document.querySelectorAll(".story-route a");
 const dialScene = document.querySelector("#dial-scene");
 const dialCounter = document.querySelector("#dial-day-count");
 const hourTrack = document.querySelector("#hour-track");
@@ -82,7 +92,10 @@ function createTask(data) {
   task.button.setAttribute("aria-label", "Добавить дело: " + task.name);
   const icon = element("span", "task-icon", "+");
   icon.setAttribute("aria-hidden", "true");
-  task.button.append(element("span", "task-name", task.name), icon);
+  const nameBox = element("span", "task-name-box");
+  nameBox.append(element("span", "task-name", task.name), element("span", "task-context",
+    task.custom ? "Своё дело" : contexts[task.context].label));
+  task.button.append(nameBox, icon);
   task.icon = icon;
   task.fields = element("div", "task-fields");
   task.fields.hidden = true;
@@ -120,7 +133,7 @@ function captureCards() {
   if (reducedMotion.matches) return new Map();
   const positions = new Map();
   for (const task of tasks) {
-    positions.set(task, task.card.getBoundingClientRect());
+    if (!task.card.hidden) positions.set(task, task.card.getBoundingClientRect());
     if (task.animation) task.animation.cancel();
   }
   return positions;
@@ -130,8 +143,9 @@ function animateCards(before) {
   if (reducedMotion.matches || !Element.prototype.animate) return;
   for (const task of tasks) {
     const oldRect = before.get(task);
-    if (!oldRect) continue;
+    if (!oldRect || task.card.hidden) continue;
     const rect = task.card.getBoundingClientRect();
+    if (!rect.width || !rect.height || !oldRect.width || !oldRect.height) continue;
     const dx = oldRect.left - rect.left;
     const dy = oldRect.top - rect.top;
     const scaleX = oldRect.width / rect.width;
@@ -154,6 +168,7 @@ function setSelected(task, active) {
   task.icon.textContent = active ? "×" : "+";
 
   if (active) {
+    task.card.hidden = false;
     selectedTasks.append(task.card);
   } else if (task.custom) {
     task.card.remove();
@@ -171,12 +186,20 @@ function toggleTask(task) {
   updateBoard();
   updateSummary();
   animateCards(before);
-  if (hadFocus) (task.card.isConnected ? task.button : customInput).focus({ preventScroll: true });
+  if (hadFocus) {
+    const nextFocus = !task.card.isConnected ? customInput :
+      task.card.hidden ? document.querySelector("[data-context=" + activeContext + "]") : task.button;
+    nextFocus.focus({ preventScroll: true });
+  }
 }
 
 function updateBoard() {
   const selected = tasks.filter(task => task.selected);
-  const remaining = tasks.length - selected.length;
+  const remaining = tasks.filter(task => !task.selected && task.context === activeContext).length;
+  for (const task of tasks) task.card.hidden = !task.selected && task.context !== activeContext;
+  for (const button of contextButtons) button.setAttribute("aria-pressed", String(button.dataset.context === activeContext));
+  document.querySelector("#pool-title").textContent = contexts[activeContext].title;
+  document.querySelector("#context-note").textContent = contexts[activeContext].note + " Выбранные карточки остаются в списке при смене контекста.";
   document.querySelector("#pool-count").textContent = remaining;
   document.querySelector("#selected-count").textContent = selected.length;
   document.querySelector("#pool-empty").hidden = remaining > 0;
@@ -185,7 +208,24 @@ function updateBoard() {
   exampleButton.title = selected.length > 0 ? "Очисти список, чтобы посмотреть пример" : "";
   if (!selected.length) exampleButton.textContent = "Посмотреть на примере";
   resetButton.disabled = selected.length === 0 && !tasks.some(task => task.frequency || task.duration);
+  routeLinks[0].classList.toggle("is-reached", selected.length > 0);
 }
+
+function selectContext(context) {
+  if (context === activeContext || !contexts[context]) return;
+  const before = captureCards();
+  activeContext = context;
+  updateBoard();
+  animateCards(before);
+  if (contextAnimation) contextAnimation.cancel();
+  if (!reducedMotion.matches && pool.animate) {
+    contextAnimation = pool.animate([
+      { opacity: 0.65, transform: "translateY(5px)" },
+      { opacity: 1, transform: "translateY(0)" }
+    ], { duration: 250, easing: "ease-out" });
+  }
+}
+for (const button of contextButtons) button.addEventListener("click", () => selectContext(button.dataset.context));
 
 function getAnnualMinutes(task) {
   if (task.frequency === "" || task.duration === "" || task.frequencyInvalid || task.durationInvalid) return null;
@@ -240,6 +280,8 @@ function animateDial() {
   dialScene.style.setProperty("--dial-angle", dialAngle + "deg");
   dialScene.style.setProperty("--rx", tiltX + "deg");
   dialScene.style.setProperty("--ry", tiltY + "deg");
+  dialScene.style.setProperty("--shadow-x", (-tiltY * 1.2) + "px");
+  dialScene.style.setProperty("--shadow-y", (tiltX * 1.2) + "px");
   animationFrame = settled ? 0 : requestAnimationFrame(animateDial);
 }
 
@@ -262,6 +304,12 @@ dialScene.addEventListener("pointerleave", () => {
 reducedMotion.addEventListener("change", () => {
   targetX = 0;
   targetY = 0;
+  if (reducedMotion.matches) {
+    if (contextAnimation) contextAnimation.cancel();
+    for (const task of tasks) {
+      if (task.animation) task.animation.cancel();
+    }
+  }
   requestDialFrame();
 });
 
@@ -329,7 +377,8 @@ function renderRanking(items, total) {
   if (total > 0) {
     const first = items[0];
     const share = Math.round(first.minutes / total * 100);
-    top.append(element("strong", "", first.task.name), " — " + share + "% выбранного времени. Начни с того, чтобы посмотреть на привычный способ выполнения этого дела.");
+    top.append(element("strong", "", first.task.name), " — " + share + "% выбранного времени. " +
+      (first.task.tip || "Подумай, какие шаги этого дела можно упростить или объединить."));
     reflection.textContent = "В твоём расчёте больше всего времени занимает «" + first.task.name + "». Попробуй рассмотреть это дело с трёх сторон.";
   } else {
     reflection.textContent = "Когда появятся оценки, начни с дела, которое занимает больше всего времени.";
@@ -367,6 +416,8 @@ function updateSummary() {
   updateDial(total);
   renderDuration(total);
   renderRanking(items, total);
+  routeLinks[1].classList.toggle("is-reached", total > 0);
+  if (total <= 0) routeLinks[2].classList.remove("is-reached");
   updateInstrumentPosition();
 }
 
@@ -382,14 +433,21 @@ for (const button of periodButtons) button.addEventListener("click", () => selec
 
 document.querySelector("#custom-form").addEventListener("submit", event => {
   event.preventDefault();
-  const name = customInput.value.trim();
+  const name = customInput.value.trim().replace(/\s+/g, " ");
   if (!name) {
     customInput.setCustomValidity("Введите название дела.");
     customInput.reportValidity();
     return;
   }
+  const duplicate = tasks.find(task => task.name.toLocaleLowerCase("ru") === name.toLocaleLowerCase("ru"));
+  if (duplicate) {
+    customInput.setCustomValidity(duplicate.selected ? "Такое дело уже в твоём списке." :
+      "Такое дело уже есть в контексте «" + contexts[duplicate.context].label + "». Выбери эту карточку.");
+    customInput.reportValidity();
+    return;
+  }
   const before = captureCards();
-  const task = createTask({ id: "custom-" + ++customId, name, color: "#c9dce9", tilt: 0, custom: true });
+  const task = createTask({ id: "custom-" + ++customId, context: activeContext, name, color: "#c9dce9", tilt: 0, custom: true });
   setSelected(task, true);
   customInput.value = "";
   updateBoard();
@@ -435,7 +493,7 @@ resetButton.addEventListener("click", () => {
   selectPeriod("week");
   updateBoard();
   animateCards(before);
-  tasks[0].button.focus({ preventScroll: true });
+  tasks.find(task => task.context === activeContext).button.focus({ preventScroll: true });
 });
 
 const mobileMeter = document.querySelector("#mobile-meter");
@@ -457,6 +515,7 @@ if ("ResizeObserver" in window) {
 }
 window.addEventListener("scroll", updateMobileMeter, { passive: true });
 window.addEventListener("resize", () => {
+  if (contextAnimation) contextAnimation.cancel();
   for (const task of tasks) {
     if (task.animation) {
       task.animation.cancel();
@@ -469,3 +528,17 @@ window.addEventListener("resize", () => {
 presets.forEach(createTask);
 updateBoard();
 selectPeriod("week");
+
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      if (!reducedMotion.matches) entry.target.classList.add("reveal-in");
+      if (entry.target.closest("#reflection") && document.querySelector("#top-task").hidden === false) {
+        routeLinks[2].classList.add("is-reached");
+      }
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.12 });
+  for (const target of document.querySelectorAll("[data-reveal]")) observer.observe(target);
+}

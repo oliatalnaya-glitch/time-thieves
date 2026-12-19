@@ -19,14 +19,18 @@
   <main id="top">
     <div class="journey shell">
       <section class="hero" aria-labelledby="hero-title">
-        <p class="hero-kicker"><span></span> Время на повседневные дела</p>
+        <p class="hero-kicker"><span></span> Маленькие дела. Большое время.</p>
         <h1 id="hero-title">Куда исчезает<br>твоё время<span>?</span></h1>
-        <p class="hero-copy">Пять минут на переписку, десять — на поиск фотографий, ещё немного на планы. По отдельности они почти незаметны. Собери их вместе и увидишь, во что превращается твоя рутина.</p>
+        <p class="hero-copy">Пять минут на переписку. Десять — на поиск фотографий. Ещё немного — на планы. По отдельности это мелочи. Собери их вместе и увидишь, сколько времени занимает привычная суета.</p>
         <div class="hero-actions">
-          <a class="primary-button" href="#day">Разобрать свой день <span aria-hidden="true">↓</span></a>
+          <a class="primary-button" href="#day">Разобрать свой день <span class="button-dial" aria-hidden="true"></span></a>
           <button type="button" class="text-button" id="example-button">Посмотреть на примере</button>
         </div>
-        <p class="hero-hint">Выбирай дела и вводи свои оценки. Счётчик будет реагировать на каждое изменение.</p>
+        <nav class="story-route" aria-label="Путь от суеты к переменам">
+          <a href="#day"><span>Суета</span><span>Мелочи</span></a>
+          <a href="#result"><span>Минуты</span><span>Часы</span></a>
+          <a href="#reflection"><span>Осознание</span><span>Перемены</span></a>
+        </nav>
       </section>
 
       <aside class="instrument" aria-labelledby="meter-title">
@@ -67,23 +71,30 @@
 
       <section class="workbench" id="day" aria-labelledby="day-title">
         <div class="section-heading">
-          <div><p class="step-label">1 / Выбери привычные дела</p><h2 id="day-title">Разобрать суету</h2></div>
+          <div><p class="step-label">1 / От суеты к мелочам</p><h2 id="day-title">Разложи суету</h2></div>
           <button type="button" id="reset" class="reset-button" disabled>Начать заново <span aria-hidden="true">↺</span></button>
         </div>
-        <p class="section-copy">Нажми на знакомое дело: оно переместится в твоё расписание, где можно указать, как часто ты к нему возвращаешься.</p>
+        <p class="section-copy">Выбери знакомые дела. Они переместятся в твой список, где можно указать, как часто ты к ним возвращаешься и сколько минут уходит за один раз.</p>
+        <div class="context-bar">
+          <div class="context-switch" role="group" aria-label="Контекст дел">
+            <button type="button" data-context="life" aria-pressed="true">Повседневность</button>
+            <button type="button" data-context="business" aria-pressed="false">Малый бизнес</button>
+          </div>
+          <p class="context-note" id="context-note">Дела дома и в личной жизни. Выбранные карточки остаются в списке при смене контекста.</p>
+        </div>
         <div class="workstation">
           <div class="pool-panel">
-            <div class="panel-heading"><h3>Повседневные дела</h3><span id="pool-count">10</span></div>
+            <div class="panel-heading"><h3 id="pool-title">Повседневные дела</h3><span id="pool-count">6</span></div>
             <div class="pool" id="task-pool"></div>
-            <p id="pool-empty" class="pool-empty" hidden>Все знакомые дела уже в списке.</p>
+            <p id="pool-empty" class="pool-empty" hidden>Все дела этого контекста уже в твоём списке.</p>
             <form id="custom-form" class="custom-form">
               <label for="custom-name">Есть что-то своё?</label>
               <div class="custom-field"><input id="custom-name" type="text" placeholder="Название дела" required maxlength="80"><button type="submit" aria-label="Добавить своё дело">Добавить <span aria-hidden="true">+</span></button></div>
             </form>
           </div>
           <div class="selected-panel">
-            <div class="panel-heading"><h3>Мой день</h3><span id="selected-count">0</span></div>
-            <div class="selected-empty" id="selected-empty"><span class="empty-circle" aria-hidden="true"></span><strong>Здесь появятся твои дела</strong><p>Выбери одно или несколько дел из списка или добавь своё.</p></div>
+            <div class="panel-heading"><h3>Дай мелочам время</h3><span id="selected-count">0</span></div>
+            <div class="selected-empty" id="selected-empty"><span class="empty-circle" aria-hidden="true"></span><strong>Здесь соберутся твои дела</strong><p>Выбери карточки из любого контекста или добавь своё дело. Укажи частоту и минуты.</p></div>
             <div id="selected-tasks" class="selected-tasks"></div>
             <p class="selected-status" id="selected-status" role="status">Пока нет выбранных дел</p>
           </div>
@@ -94,9 +105,9 @@
 
     <section class="result-section" id="result" aria-labelledby="result-title">
       <div class="shell">
-        <div class="result-intro">
-          <div><p class="step-label">2 / Увидь масштаб</p><h2 id="result-title">Минуты становятся<br>частью жизни.</h2></div>
-          <p>Время всех выбранных дел можно сложить подряд. Посмотри, как меняется картина за неделю, месяц и год.</p>
+        <div class="result-intro" data-reveal>
+          <div><p class="step-label">2 / От минут к часам</p><h2 id="result-title">Минуты становятся<br>часами.</h2></div>
+          <p>Сложи время всех выбранных дел подряд. Сравни неделю, месяц и год — и увидишь, во что превращаются мелочи.</p>
         </div>
         <div class="totals" aria-label="Итоги по периодам">
           <button type="button" class="total-card" data-period="week" aria-pressed="true"><span>За неделю</span><strong id="week-total">0 мин</strong></button>
@@ -114,7 +125,7 @@
             <p class="visual-note">Здесь время повторов собрано подряд, без промежутков между делами.</p>
           </div>
           <div class="ranking">
-            <div class="visual-title"><div><p id="ranking-period">За неделю</p><h3>Что занимает больше всего</h3></div></div>
+            <div class="visual-title"><div><p id="ranking-period">За неделю</p><h3>Вот куда уходит время</h3></div></div>
             <div id="ranking-empty" class="ranking-empty">Укажи частоту и длительность хотя бы одного дела, и здесь появится его вклад в общее время.</div>
             <ol id="ranking-list" class="ranking-list"></ol>
             <div id="top-task" class="top-task" hidden></div>
@@ -124,9 +135,9 @@
       </div>
     </section>
 
-    <section class="reflection shell" aria-labelledby="reflection-title">
-      <div class="reflection-intro"><p class="step-label">3 / Переосмысли привычки</p><h2 id="reflection-title">Теперь видно,<br> где искать перемены.</h2><p id="reflection-context">Когда появятся оценки, начни с дела, которое занимает больше всего времени.</p></div>
-      <div class="reflection-questions">
+    <section class="reflection shell" id="reflection" aria-labelledby="reflection-title">
+      <div class="reflection-intro" data-reveal><p class="step-label">3 / От осознания к переменам</p><h2 id="reflection-title">Теперь видно,<br> где искать перемены.</h2><p id="reflection-context">Когда появятся оценки, начни с дела, которое занимает больше всего времени.</p></div>
+      <div class="reflection-questions" data-reveal>
         <article><span aria-hidden="true">⇢</span><div><h3>Упростить</h3><p>Можно ли убрать лишний шаг, использовать шаблон или заранее подготовленный список?</p></div></article>
         <article><span aria-hidden="true">≡</span><div><h3>Объединить</h3><p>Удобно ли выполнять похожие дела за один подход вместо нескольких?</p></div></article>
         <article><span aria-hidden="true">↔</span><div><h3>Передать или оставить</h3><p>Что можно делегировать, а что требует твоего личного внимания?</p></div></article>
